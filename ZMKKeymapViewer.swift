@@ -65,6 +65,22 @@ class AppState: ObservableObject {
     @AppStorage("hudOpacity") var hudOpacity: Double = 0.9
     @AppStorage("hudUseMaterial") var hudUseMaterial = true
     @AppStorage("hudTimeout") var hudTimeout: Double = 3.0
+    /// Opacity after the auto-hide timeout; 0 hides the HUD completely
+    @AppStorage("hudFadedOpacity") var hudFadedOpacity: Double = 0.15
+    /// Seconds the HUD takes to fade in and out; 0 shows and hides it at once
+    @AppStorage("hudFadeDuration") var hudFadeDuration: Double = 0.8
+    /// Layers the HUD does not show on, e.g. "0" for the base layer
+    @AppStorage("hudHiddenLayers") var hudHiddenLayers: String = ""
+
+    func hudShows(onLayer index: Int) -> Bool {
+        !HUDVisibility.parseLayers(hudHiddenLayers).contains(index)
+    }
+
+    func setHUD(shows: Bool, onLayer index: Int) {
+        var hidden = HUDVisibility.parseLayers(hudHiddenLayers)
+        if shows { hidden.remove(index) } else { hidden.insert(index) }
+        hudHiddenLayers = HUDVisibility.formatLayers(hidden)
+    }
     /// Typing speed in the HUD's corner, like ZMK's nice!view widget
     @AppStorage("showWPMInHUD") var showWPMInHUD = true
     
@@ -447,9 +463,12 @@ class AppState: ObservableObject {
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .leftMouseDragged]) { [weak self] event in
             guard let self = self else { return }
             
-            // Check if mouse is over the HUD panel
+            // Check if mouse is over the HUD panel. A HUD faded out completely
+            // stays hidden: the user can't see it, and waking it would catch
+            // the click meant for the window below.
             if let panel = self.floatingPanel, 
                panel.isVisible,
+               !(self.isHUDInactive && self.hudFadedOpacity == 0),
                panel.frame.contains(NSEvent.mouseLocation) {
                 // Pause timer while hovering/dragging over panel
                 self.pauseInactivityTimer()
@@ -515,7 +534,7 @@ class AppState: ObservableObject {
             guard self.keymapViewModel.pressedPositions.isEmpty else { return }
             
             self.activityTimer = Timer.scheduledTimer(withTimeInterval: self.hudTimeout, repeats: false) { [weak self] _ in
-                withAnimation(.easeInOut(duration: 1.0)) {
+                withAnimation(.easeInOut(duration: self?.hudFadeDuration ?? 0.8)) {
                     self?.isHUDInactive = true
                 }
             }

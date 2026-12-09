@@ -144,6 +144,8 @@ The app only adds lines and values to your files and keeps your comments and eve
 - **Draggable** by the handle bar at the top, **resizable** from any edge or corner
 - **Typing speed** in the corner while the keyboard is connected: words per minute with a graph of the last 30 seconds, counted like ZMK's nice!view widget (five key presses a word, over the last five seconds). Every press counts, typos and corrections too, so it's your raw speed
 - Customize opacity, blur, timeout and the typing speed in Settings
+- **Pick the layers it shows on** (with the live layer), e.g. only your symbol and navigation layers
+- **Fade out completely** after the timeout, and set how fast it fades in and out
 
 ### 📡 Live Layer
 

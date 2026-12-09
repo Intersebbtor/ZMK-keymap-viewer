@@ -223,3 +223,31 @@ class LiveLayerTests: XCTestCase {
         XCTAssertEqual(selection.displayedIndex, 0)
     }
 }
+
+/// Tests for when the HUD shows
+class HUDVisibilityTests: XCTestCase {
+
+    func testLayersRoundTrip() {
+        XCTAssertEqual(HUDVisibility.parseLayers("0, 4,x,"), [0, 4])
+        XCTAssertEqual(HUDVisibility.formatLayers([4, 0]), "0,4")
+        XCTAssertEqual(HUDVisibility.parseLayers(""), [])
+    }
+
+    func testHiddenLiveLayerHidesHUD() {
+        let opacity = HUDVisibility.opacity(isInactive: false, liveIndex: 0, hiddenLayers: [0],
+                                            normal: 0.9, faded: 0.15)
+        XCTAssertEqual(opacity, 0)
+    }
+
+    func testShownLayerUsesNormalAndFadedOpacity() {
+        XCTAssertEqual(HUDVisibility.opacity(isInactive: false, liveIndex: 2, hiddenLayers: [0],
+                                             normal: 0.9, faded: 0.15), 0.9)
+        XCTAssertEqual(HUDVisibility.opacity(isInactive: true, liveIndex: 2, hiddenLayers: [0],
+                                             normal: 0.9, faded: 0), 0)
+    }
+
+    func testNoKeyboardIgnoresLayerChoice() {
+        XCTAssertEqual(HUDVisibility.opacity(isInactive: false, liveIndex: nil, hiddenLayers: [0],
+                                             normal: 0.9, faded: 0.15), 0.9)
+    }
+}
