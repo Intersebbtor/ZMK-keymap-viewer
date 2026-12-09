@@ -108,3 +108,27 @@ struct LayerSelection: Equatable {
         }
     }
 }
+
+/// When the HUD shows: the user picks the layers it shows on, and how far it
+/// fades after the auto-hide timeout (0 hides it completely).
+enum HUDVisibility {
+    /// Layers stored as "0,4"; the setting lists the layers the HUD hides on,
+    /// so an empty value shows the HUD on every layer
+    static func parseLayers(_ stored: String) -> Set<Int> {
+        Set(stored.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) })
+    }
+
+    static func formatLayers(_ layers: Set<Int>) -> String {
+        layers.sorted().map(String.init).joined(separator: ",")
+    }
+
+    /// The HUD's opacity. A hidden live layer hides it completely; without a
+    /// keyboard (no live layer) the layer choice does not apply.
+    static func opacity(isInactive: Bool, liveIndex: Int?, hiddenLayers: Set<Int>,
+                        normal: Double, faded: Double) -> Double {
+        if let live = liveIndex, hiddenLayers.contains(live) {
+            return 0
+        }
+        return isInactive ? faded : normal
+    }
+}

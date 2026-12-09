@@ -99,11 +99,27 @@ struct HUDView: View {
             )
         )
         // Removed padding(10) to align resize area with visible border
-        .opacity(appState.isHUDInactive ? 0.15 : appState.hudOpacity)
+        .opacity(hudOpacity)
         .scaleEffect(appState.isHUDInactive ? 0.98 : 1.0)
-        .animation(.easeInOut(duration: 0.8), value: appState.isHUDInactive)
+        .animation(.easeInOut(duration: appState.hudFadeDuration), value: appState.isHUDInactive)
+        .animation(.easeInOut(duration: appState.hudFadeDuration), value: hudOpacity)
         // Outside the fade so the zones stay grabbable while the HUD is faded
         .overlay(WindowResizeEdges())
+        // A fully hidden HUD lets clicks through to the windows below it
+        .onAppear { appState.floatingPanel?.ignoresMouseEvents = hudOpacity == 0 }
+        .onChange(of: hudOpacity == 0) { hidden in
+            appState.floatingPanel?.ignoresMouseEvents = hidden
+        }
+    }
+
+    private var hudOpacity: Double {
+        HUDVisibility.opacity(
+            isInactive: appState.isHUDInactive,
+            liveIndex: viewModel.layerSelection.liveIndex,
+            hiddenLayers: HUDVisibility.parseLayers(appState.hudHiddenLayers),
+            normal: appState.hudOpacity,
+            faded: appState.hudFadedOpacity
+        )
     }
     
     private func calculateScale(for layout: KeyboardLayout, in size: CGSize) -> CGFloat {
